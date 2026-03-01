@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>服从性深度测试｜你有多容易被拿捏？</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:PingFang SC,Microsoft YaHei,sans-serif;background:#fdf5f9;color:#222;line-height:1.8}
+.container{max-width:480px;margin:20px auto;background:#fff;padding:32px;border-radius:28px;box-shadow:0 12px 40px rgba(190,90,130,0.12)}
+h1{font-size:28px;text-align:center;color:#c15a7d;margin-bottom:8px;font-weight:700}
+.subtitle{text-align:center;color:#999;font-size:14px;margin-bottom:20px;line-height:1.5}
+
+.jump-group{margin-bottom:24px;text-align:center}
+.jump-btn{display:inline-block;margin:4px;padding:8px 12px;background:#f3e6e9;color:#c15a7d;border-radius:12px;font-size:13px;cursor:pointer;border:none}
+.jump-btn.active{background:#c15a7d;color:#fff}
+
+.progress{width:100%;height:6px;background:#fef7fb;border-radius:3px;margin-bottom:24px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,#c15a7d,#d97a9c);width:0%;border-radius:3px;transition:width 0.3s ease}
+
+.page{display:none}
+.page.active{display:block;animation:fadeIn 0.5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.question-card{background:#fef7fb;padding:28px;border-radius:22px;margin-bottom:26px;position:relative}
+.question-card::before{content:attr(data-qno);position:absolute;top:28px;right:28px;color:#d97a9c;font-size:13px;opacity:0.6}
+.question-title{font-size:18px;font-weight:600;margin-bottom:20px;color:#333;line-height:1.6}
+.option-item{display:block;background:#fff;border:2px solid #f3e6e9;border-radius:16px;padding:16px 20px;margin:12px 0;cursor:pointer;transition:all 0.25s;font-size:15px}
+.option-item:hover{border-color:#d97a9c;background:#fff8fb;transform:translateX(4px)}
+.option-item input{display:none}
+.option-item.selected{background:#fff0f4;border-color:#c15a7d;color:#c15a7d;font-weight:500}
+
+.btn-group{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.prev-btn,.next-btn{background:#c15a7d;color:#fff;border:none;padding:13px 24px;border-radius:18px;font-size:15px;cursor:pointer;font-weight:500;transition:opacity 0.2s}
+.prev-btn{background:#f3e6e9;color:#999}
+.prev-btn:hover{opacity:0.8}
+.next-btn:hover{opacity:0.9}
+.prev-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+#result{display:none;margin-top:10px;animation:fadeIn 0.8s ease}
+.result-header{background:linear-gradient(135deg,#c15a7d,#d97a9c);color:#fff;padding:36px;border-radius:26px;text-align:center;margin-bottom:30px;position:relative;overflow:hidden}
+.persona-tag{background:rgba(255,255,255,0.2);display:inline-block;padding:6px 20px;border-radius:30px;font-size:14px;margin-bottom:12px;position:relative;z-index:1}
+.persona-title{font-size:26px;font-weight:700;margin-bottom:10px;position:relative;z-index:1}
+.persona-slogan{font-size:14px;opacity:0.9;margin-bottom:16px;position:relative;z-index:1;line-height:1.6}
+.obey-score{font-size:16px;font-weight:500;position:relative;z-index:1;background:rgba(0,0,0,0.1);padding:8px 16px;border-radius:20px;display:inline-block}
+
+.dimensions{margin-bottom:30px}
+.dim-title{font-size:18px;font-weight:600;color:#c15a7d;margin-bottom:16px}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dim-card{background:#fef7fb;border-radius:16px;padding:20px;text-align:center}
+.dim-name{font-size:13px;color:#666;margin-bottom:8px}
+.dim-score{font-size:24px;font-weight:700;color:#c15a7d}
+.dim-desc{font-size:11px;color:#999;margin-top:4px}
+
+.scene-analysis{margin-bottom:30px}
+.scene-card{background:#fff;border:1px solid #f0e6e9;border-radius:18px;padding:22px;margin-bottom:12px}
+.scene-name{font-weight:600;font-size:16px;color:#333;margin-bottom:10px}
+.scene-desc{font-size:14px;color:#555;line-height:1.7}
+
+.deep-desc{background:linear-gradient(135deg,#fff0f4,#fef7fb);border-radius:22px;padding:26px;margin-bottom:26px;border:1px solid #f3e6e9}
+.desc-title{font-size:18px;font-weight:600;color:#c15a7d;margin-bottom:14px}
+.desc-text{font-size:15px;color:#444;line-height:1.8;margin-bottom:16px}
+.desc-tips{background:#fff;border-radius:14px;padding:16px;border-left:3px solid #c15a7d}
+.tips-title{font-size:14px;font-weight:600;color:#c15a7d;margin-bottom:8px}
+.tips-text{font-size:13px;color:#666;line-height:1.7}
+
+.share-group{text-align:center;margin-top:20px}
+.share-btn{display:inline-block;background:#c15a7d;color:#fff;padding:12px 30px;border-radius:20px;font-size:15px;text-decoration:none;font-weight:500}
+.footer{text-align:center;color:#aaa;font-size:12px;margin-top:30px;padding-top:20px;border-top:1px solid #f3e6e9}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>服从性深度测试</h1>
+  <div class="subtitle">📌 测测你有多容易被PUA / 拿捏 / 道德绑架？</div>
+  
+  <div class="jump-group">
+    <button class="jump-btn" data-type="1">软柿子</button>
+    <button class="jump-btn" data-type="2">社交滑头鬼</button>
+    <button class="jump-btn" data-type="3">温柔带刺</button>
+    <button class="jump-btn" data-type="4">嘴硬心软</button>
+    <button class="jump-btn" data-type="5">人间清醒</button>
+    <button class="jump-btn" data-type="6">边界王者</button>
+    <button class="jump-btn" data-type="7">反骨满级</button>
+    <button class="jump-btn" data-type="8">怼人天才</button>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="page active" data-index="0">
+    <div class="question-card" data-qno="01/13">
+      <div class="question-title">1. 同事喊你周末团建去爬山（你最讨厌运动），你会？</div>
+      <label class="option-item"><input type="radio" name="q1" value="1"> 含泪答应，到点就出发</label>
+      <label class="option-item"><input type="radio" name="q1" value="2"> 先答应，周五晚说“突然发烧”</label>
+      <label class="option-item"><input type="radio" name="q1" value="3"> 提议：“爬山太累，不如去吃火锅？”</label>
+      <label class="option-item"><input type="radio" name="q1" value="4"> 直接说：“我不爬山，你们玩得开心”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn" disabled>上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="1">
+    <div class="question-card" data-qno="02/13">
+      <div class="question-title">2. 父母说“隔壁小王都结婚了”，逼你去相亲，你会？</div>
+      <label class="option-item"><input type="radio" name="q2" value="1"> 为了孝心，硬着头皮去应付</label>
+      <label class="option-item"><input type="radio" name="q2" value="2"> 去是去，但全程玩手机，让对方知难而退</label>
+      <label class="option-item"><input type="radio" name="q2" value="3"> 坐下来谈：“我的人生节奏和小王不一样”</label>
+      <label class="option-item"><input type="radio" name="q2" value="4"> 直接回：“结婚又不是买菜，别催了”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="2">
+    <div class="question-card" data-qno="03/13">
+      <div class="question-title">3. 朋友半年前借的500没还，今天又找你借1000，你会？</div>
+      <label class="option-item"><input type="radio" name="q3" value="1"> 再借一次，心里祈祷他这次记得还</label>
+      <label class="option-item"><input type="radio" name="q3" value="2"> 说“最近手头紧”，但不提上次的钱</label>
+      <label class="option-item"><input type="radio" name="q3" value="3"> 明确说：“上次的先清了，咱们再谈新的”</label>
+      <label class="option-item"><input type="radio" name="q3" value="4"> 拉黑删除，这种朋友不要也罢</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="3">
+    <div class="question-card" data-qno="04/13">
+      <div class="question-title">4. 领导把同事搞砸的项目甩给你，说“你能力强，帮帮他”，你会？</div>
+      <label class="option-item"><input type="radio" name="q4" value="1"> 默默接锅，加班到凌晨搞定</label>
+      <label class="option-item"><input type="radio" name="q4" value="2"> 接了，但做得马马虎虎，不求有功</label>
+      <label class="option-item"><input type="radio" name="q4" value="3"> 私下说：“可以帮，但我要加班费，且功劳归我”</label>
+      <label class="option-item"><input type="radio" name="q4" value="4"> 当场拒绝：“这不是我的职责范围”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="4">
+    <div class="question-card" data-qno="05/13">
+      <div class="question-title">5. 聚会上大家聊八卦，你不感兴趣，你会？</div>
+      <label class="option-item"><input type="radio" name="q5" value="1"> 努力找话题，假装很嗨</label>
+      <label class="option-item"><input type="radio" name="q5" value="2"> 坐在角落刷手机，当个背景板</label>
+      <label class="option-item"><input type="radio" name="q5" value="3"> 借口去洗手间，在楼下便利店待着</label>
+      <label class="option-item"><input type="radio" name="q5" value="4"> 直接说“无聊”，然后回家打游戏</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="5">
+    <div class="question-card" data-qno="06/13">
+      <div class="question-title">6. 伴侣说“你整天画画/玩游戏，陪我一会会死？”，你会？</div>
+      <label class="option-item"><input type="radio" name="q6" value="1"> 立刻关掉，陪他看剧</label>
+      <label class="option-item"><input type="radio" name="q6" value="2"> 嘴上说“马上”，实际再玩10分钟</label>
+      <label class="option-item"><input type="radio" name="q6" value="3"> 说：“我再画20分钟，然后陪你吃水果”</label>
+      <label class="option-item"><input type="radio" name="q6" value="4"> 回怼：“你不能有点自己的事做吗？”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="6">
+    <div class="question-card" data-qno="07/13">
+      <div class="question-title">7. 店员多找了你100块，你会？</div>
+      <label class="option-item"><input type="radio" name="q7" value="1"> 立刻退还，觉得这是本分</label>
+      <label class="option-item"><input type="radio" name="q7" value="2"> 纠结一路，回家后越想越愧疚</label>
+      <label class="option-item"><input type="radio" name="q7" value="3"> 心想“算补差价了”，但下次会多买东西</label>
+      <label class="option-item"><input type="radio" name="q7" value="4"> 直接收下，“是他自己数错的”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="7">
+    <div class="question-card" data-qno="08/13">
+      <div class="question-title">8. 网友在评论区骂你“观点太蠢”，你会？</div>
+      <label class="option-item"><input type="radio" name="q8" value="1"> 删掉评论，甚至删掉原帖</label>
+      <label class="option-item"><input type="radio" name="q8" value="2"> 不回复，但偷偷哭了一场</label>
+      <label class="option-item"><input type="radio" name="q8" value="3"> 拉黑对方，眼不见为净</label>
+      <label class="option-item"><input type="radio" name="q8" value="4"> 截图挂他，有理有据回怼</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="8">
+    <div class="question-card" data-qno="09/13">
+      <div class="question-title">9. 全部门都同意一个你觉得有坑的方案，你会？</div>
+      <label class="option-item"><input type="radio" name="q9" value="1"> 跟着举手，“大家都觉得好，应该没问题”</label>
+      <label class="option-item"><input type="radio" name="q9" value="2"> 弃权，“我中立，你们定”</label>
+      <label class="option-item"><input type="radio" name="q9" value="3"> 保留意见，“我反对，但我会执行”</label>
+      <label class="option-item"><input type="radio" name="q9" value="4"> 据理力争，哪怕被孤立</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="9">
+    <div class="question-card" data-qno="10/13">
+      <div class="question-title">10. 亲戚当众问“你一个月挣多少钱啊？够花吗？”，你会？</div>
+      <label class="option-item"><input type="radio" name="q10" value="1"> 尴尬笑：“不多不多，刚够糊口”</label>
+      <label class="option-item"><input type="radio" name="q10" value="2"> 转移话题：“二姨，你家孙子期末考第几？”</label>
+      <label class="option-item"><input type="radio" name="q10" value="3"> 笑着说：“够花，还能存点，比上不足比下有余”</label>
+      <label class="option-item"><input type="radio" name="q10" value="4"> 反问：“二姨，你退休金多少啊？够打麻将吗？”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="10">
+    <div class="question-card" data-qno="11/13">
+      <div class="question-title">11. 陌生阿姨让你帮忙看包，她去上厕所，你会？</div>
+      <label class="option-item"><input type="radio" name="q11" value="1"> 爽快答应，寸步不离</label>
+      <label class="option-item"><input type="radio" name="q11" value="2"> 犹豫一下，还是答应了</label>
+      <label class="option-item"><input type="radio" name="q11" value="3"> 指了指寄存处：“那里更安全哦”</label>
+      <label class="option-item"><input type="radio" name="q11" value="4"> 摆手：“我也马上要走了，不好意思”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="11">
+    <div class="question-card" data-qno="12/13">
+      <div class="question-title">12. 客户半夜11点发消息：“明天一早要这个方案”，你会？</div>
+      <label class="option-item"><input type="radio" name="q12" value="1"> 秒回“好的”，通宵赶工</label>
+      <label class="option-item"><input type="radio" name="q12" value="2"> 假装没看见，早上7点起来做</label>
+      <label class="option-item"><input type="radio" name="q12" value="3"> 第二天回：“收到，加急费2000，或下午交付”</label>
+      <label class="option-item"><input type="radio" name="q12" value="4"> 直接回：“我下班了，按合同走”</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">下一题</button>
+    </div>
+  </div>
+
+  <div class="page" data-index="12">
+    <div class="question-card" data-qno="13/13">
+      <div class="question-title">13. 当“做个好人”和“保护自己”冲突时，你会？</div>
+      <label class="option-item"><input type="radio" name="q13" value="1"> 选“做个好人”，吃亏是福</label>
+      <label class="option-item"><input type="radio" name="q13" value="2"> 很纠结，大概率还是会妥协</label>
+      <label class="option-item"><input type="radio" name="q13" value="3"> 看情况，小事吃亏，大事坚守</label>
+      <label class="option-item"><input type="radio" name="q13" value="4"> 选“保护自己”，人不为己天诛地灭</label>
+    </div>
+    <div class="btn-group">
+      <button class="prev-btn">上一题</button>
+      <button class="next-btn">生成专属报告</button>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="result-header">
+      <div class="persona-tag" id="personaTag"></div>
+      <div class="persona-title" id="personaName"></div>
+      <div class="persona-slogan" id="personaSlogan"></div>
+      <div class="obey-score" id="obeyScore"></div>
+    </div>
+
+    <div class="dimensions">
+      <div class="dim-title">核心维度评分</div>
+      <div class="dim-grid">
+        <div class="dim-card">
+          <div class="dim-name">顺从指数</div>
+          <div class="dim-score" id="scoreS">0</div>
+          <div class="dim-desc">越高越易妥协</div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">反骨指数</div>
+          <div class="dim-score" id="scoreB">0</div>
+          <div class="dim-desc">越高越有主见</div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">心软指数</div>
+          <div class="dim-score" id="scoreP">0</div>
+          <div class="dim-desc">越高越易共情</div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">清醒指数</div>
+          <div class="dim-score" id="scoreC">0</div>
+          <div class="dim-desc">越高越不内耗</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene-analysis">
+      <div class="dim-title">四大场景表现</div>
+      <div class="scene-card">
+        <div class="scene-name">职场生存</div>
+        <div class="scene-desc" id="sceneJob"></div>
+      </div>
+      <div class="scene-card">
+        <div class="scene-name">亲密关系</div>
+        <div class="scene-desc" id="sceneLove"></div>
+      </div>
+      <div class="scene-card">
+        <div class="scene-name">社交聚会</div>
+        <div class="scene-desc" id="sceneSocial"></div>
+      </div>
+      <div class="scene-card">
+        <div class="scene-name">家庭亲情</div>
+        <div class="scene-desc" id="sceneFamily"></div>
+      </div>
+    </div>
+
+    <div class="deep-desc">
+      <div class="desc-title">深度人格解读</div>
+      <div class="desc-text" id="deepDesc"></div>
+      <div class="desc-tips">
+        <div class="tips-title">💡 专属护身口诀</div>
+        <div class="tips-text" id="tipsText"></div>
+      </div>
+    </div>
+
+    <div class="share-group">
+      <a href="javascript:alert('分享给好友吧！')" class="share-btn">分享测试结果</a>
+    </div>
+
+    <div class="footer">本测试仅供娱乐</div>
+  </div>
+</div>
+
+<script>
+const pages = document.querySelectorAll('.page');
+const nextBtns = document.querySelectorAll('.next-btn');
+const prevBtns = document.querySelectorAll('.prev-btn');
+const progressBar = document.getElementById('progressBar');
+const jumpBtns = document.querySelectorAll('.jump-btn');
+let currentPage = 0;
+
+document.querySelectorAll('.option-item').forEach(option => {
+  option.addEventListener('click', () => {
+    const name = option.querySelector('input').name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+      inp.closest('.option-item').classList.remove('selected');
+    });
+    option.classList.add('selected');
+    option.querySelector('input').checked = true;
+    setTimeout(()=>{goNext()}, 300);
+  });
+});
+
+function goNext() {
+  const current = pages[currentPage];
+  const checked = current.querySelector('input:checked');
+  if (!checked) return;
+
+  pages[currentPage].classList.remove('active');
+  currentPage++;
+
+  if (currentPage < pages.length) {
+    pages[currentPage].classList.add('active');
+    progressBar.style.width = `${(currentPage / pages.length) * 100}%`;
+    window.scrollTo(0, 0);
+  } else {
+    generateResult();
+  }
+}
+
+nextBtns.forEach(btn => {
+  btn.addEventListener('click', goNext);
+});
+
+prevBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (currentPage > 0) {
+      pages[currentPage].classList.remove('active');
+      currentPage--;
+      pages[currentPage].classList.add('active');
+      progressBar.style.width = `${(currentPage / pages.length) * 100}%`;
+      window.scrollTo(0, 0);
+    }
+  });
+});
+
+jumpBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const type = btn.dataset.type;
+    jumpToResult(type);
+  })
+})
+
+function jumpToResult(type){
+  const personas = [
+    {name:'绝世软柿子',tag:'全网最好拿捏',slogan:'谁喊都答应，谁坑都上当',obey:'服从度：95%',desc:'你天生心软、共情力超强，习惯把别人的情绪放在自己前面，哪怕委屈自己也要让大家舒服。别人稍微装可怜、道德绑架，你立刻就破防妥协，不懂拒绝、不会发脾气，是身边人公认的“老好人”。',tips:'关我屁事，关你屁事。先顾好自己，再谈善良。'},
+    {name:'社交滑头鬼',tag:'表面乖巧型',slogan:'嘴上好好好，心里MMP',obey:'服从度：80%',desc:'你情商极高，表面永远温和顺从，从不正面硬刚，但心里门儿清，谁真心、谁套路你一清二楚。你擅长礼貌敷衍、温柔拒绝，不得罪人也不吃大亏，是人群里最“会做人”的那一类。',tips:'可以答应，但别当真。面子过得去，心里有边界。'},
+    {name:'温柔带刺派',tag:'清醒心软型',slogan:'我可以好说话，但别得寸进尺',obey:'服从度：60%',desc:'你温柔但有棱角，心软但有底线。小事不计较、不矫情，给足别人体面；但大事绝不让步，谁也别想拿捏你、PUA你。你懂人情世故，也懂保护自己。',tips:'我的温柔，只给值得的人。底线不退，委屈不说。'},
+    {name:'嘴硬心软怪',tag:'傲娇别扭型',slogan:'嘴上说不要，身体很诚实',obey:'服从度：45%',desc:'你是典型的嘴硬心软，明明很在乎、很心软，嘴上却装强硬、装无所谓。别人一哄你就原谅，一示弱你就心疼，明明受了委屈还嘴硬说没事。',tips:'别装坚强，没人逼你懂事。你可以软，也可以哭。'},
+    {name:'人间清醒姐',tag:'理智冷静型',slogan:'别CPU我，我比你清醒',obey:'服从度：35%',desc:'你逻辑在线、情绪稳定，几乎不会被情绪绑架、道德绑架。谁想套路你、PUA你，你一眼就能看穿，还能不动声色怼回去。',tips:'保持清醒，万事无忧。谁舒服，不如自己舒服。'},
+    {name:'边界感王者',tag:'不好惹温柔款',slogan:'我很礼貌，但也很有脾气',obey:'服从度：25%',desc:'你外表温和客气，内心边界铁壁，礼貌是修养，不好惹是本能。你不主动惹事，但谁越界、谁消耗你，你会立刻冷淡、疏远、亮红灯，绝不惯着。',tips:'礼貌是修养，翻脸是本能。我的温柔，带锋芒。'},
+    {name:'反骨满级选手',tag:'谁也拿捏不住',slogan:'想CPU我？先练练口才',obey:'服从度：15%',desc:'你反骨刻进DNA，天生不爱被指挥、被控制、被安排。谁想命令你、拿捏你、改变你，你第一反应就是反抗、远离、不配合。',tips:'我开心 > 一切。爱谁谁，我最自在。'},
+    {name:'怼人小天才',tag:'专治不服型',slogan:'别来沾边，不然怼哭你',obey:'服从度：5%',desc:'你嘴强王者、反应超快，道德绑架、阴阳怪气、PUA套路在你这全部无效。谁惹你、烦你、越界，你当场就能怼回去，不内耗、不隐忍、不留情面。',tips:'少管我，你算老几。不惹事，也不怕事。'}
+  ];
+  const p = personas[type-1];
+  document.getElementById('personaTag').textContent = p.tag;
+  document.getElementById('personaName').textContent = p.name;
+  document.getElementById('personaSlogan').textContent = p.slogan;
+  document.getElementById('obeyScore').textContent = p.obey;
+  document.getElementById('deepDesc').textContent = p.desc;
+  document.getElementById('tipsText').textContent = p.tips;
+
+  const S = [95,80,60,45,35,25,15,5][type-1];
+  document.getElementById('scoreS').textContent = S;
+  document.getElementById('scoreB').textContent = 100-S;
+  document.getElementById('scoreP').textContent = Math.min(100,S+15);
+  document.getElementById('scoreC').textContent = Math.min(100,(100-S)+15);
+
+  const jobTexts = [
+    '职场老好人，习惯默默扛事，容易被当成软柿子捏。',
+    '懂事靠谱员工，有责任心也有边界，愿意帮忙但有底线。',
+    '人间清醒打工人，分得清职责与人情，不做免费劳动力。',
+    '职场硬骨头，不背锅不加班，按章办事，谁也别想压榨你。'
+  ];
+  const loveTexts = [
+    '恋爱脑倾向明显，对方一道歉就心软，很容易被牵着走。',
+    '重感情愿意迁就，偶尔会委屈自己，更在意对方的情绪。',
+    '清醒温柔型恋人，会包容但绝不纵容，爱得有尊严。',
+    '感情里绝对平等独立，不卑微不讨好，有自己的原则和底气。'
+  ];
+  const socialTexts = [
+    '老好人性格，习惯迁就所有人，最怕扫了大家的兴。',
+    '怕尴尬星人，会主动配合气氛，人缘不错但偶尔内耗。',
+    '礼貌又有距离感，不主动树敌，但也不会委屈自己。',
+    '不迎合、不尬聊、不假装合群，只和让自己舒服的人深交。'
+  ];
+  const familyTexts = [
+    '习惯性听话懂事，永远把家人感受放在自己前面。',
+    '顾家又重情，愿意为家人妥协，常常把委屈藏在心里。',
+    '孝顺但不愚孝，懂得守住边界，不让家人过度干涉自己。',
+    '人格独立，不被亲情绑架，温和而坚定地过自己的人生。'
+  ];
+
+  document.getElementById('sceneJob').textContent = S>85 ? jobTexts[0] : S>65 ? jobTexts[1] : S>45 ? jobTexts[2] : jobTexts[3];
+  document.getElementById('sceneLove').textContent = S>85 ? loveTexts[0] : S>65 ? loveTexts[1] : S>45 ? loveTexts[2] : loveTexts[3];
+  document.getElementById('sceneSocial').textContent = S>85 ? socialTexts[0] : S>65 ? socialTexts[1] : S>45 ? socialTexts[2] : socialTexts[3];
+  document.getElementById('sceneFamily').textContent = S>85 ? familyTexts[0] : S>65 ? familyTexts[1] : S>45 ? familyTexts[2] : familyTexts[3];
+
+  document.getElementById('result').style.display = 'block';
+  pages.forEach(p=>p.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+
+function generateResult() {
+  let total = 0;
+  for(let i=1;i<=13;i++){
+    let v = document.querySelector(`input[name="q${i}"]:checked`);
+    if(v) total += parseInt(v.value);
+  }
+
+  const S = Math.min(100, Math.max(0, 100 - (total - 13) * 7));
+  const B = 100 - S;
+  const P = Math.min(100, Math.max(0, S + 15));
+  const C = Math.min(100, Math.max(0, B + 15));
+
+  document.getElementById('scoreS').textContent = S;
+  document.getElementById('scoreB').textContent = B;
+  document.getElementById('scoreP').textContent = P;
+  document.getElementById('scoreC').textContent = C;
+
+  const personas = [
+    {name:'绝世软柿子',tag:'全网最好拿捏',slogan:'谁喊都答应，谁坑都上当',obey:'服从度：90%+',desc:'你天生心软、共情力超强，习惯把别人的情绪放在自己前面，哪怕委屈自己也要让大家舒服。别人稍微装可怜、道德绑架，你立刻就破防妥协，不懂拒绝、不会发脾气，是身边人公认的“老好人”。',tips:'关我屁事，关你屁事。先顾好自己，再谈善良。'},
+    {name:'社交滑头鬼',tag:'表面乖巧型',slogan:'嘴上好好好，心里MMP',obey:'服从度：70~89%',desc:'你情商极高，表面永远温和顺从，从不正面硬刚，但心里门儿清，谁真心、谁套路你一清二楚。你擅长礼貌敷衍、温柔拒绝，不得罪人也不吃大亏，是人群里最“会做人”的那一类。',tips:'可以答应，但别当真。面子过得去，心里有边界。'},
+    {name:'温柔带刺派',tag:'清醒心软型',slogan:'我可以好说话，但别得寸进尺',obey:'服从度：50~69%',desc:'你温柔但有棱角，心软但有底线。小事不计较、不矫情，给足别人体面；但大事绝不让步，谁也别想拿捏你、PUA你。你懂人情世故，也懂保护自己。',tips:'我的温柔，只给值得的人。底线不退，委屈不说。'},
+    {name:'嘴硬心软怪',tag:'傲娇别扭型',slogan:'嘴上说不要，身体很诚实',obey:'服从度：40~49%',desc:'你是典型的嘴硬心软，明明很在乎、很心软，嘴上却装强硬、装无所谓。别人一哄你就原谅，一示弱你就心疼，明明受了委屈还嘴硬说没事。',tips:'别装坚强，没人逼你懂事。你可以软，也可以哭。'},
+    {name:'人间清醒姐',tag:'理智冷静型',slogan:'别CPU我，我比你清醒',obey:'服从度：30~39%',desc:'你逻辑在线、情绪稳定，几乎不会被情绪绑架、道德绑架。谁想套路你、PUA你，你一眼就能看穿，还能不动声色怼回去。你不内耗、不讨好。',tips:'保持清醒，万事无忧。谁舒服，不如自己舒服。'},
+    {name:'边界感王者',tag:'不好惹温柔款',slogan:'我很礼貌，但也很有脾气',obey:'服从度：20~29%',desc:'你外表温和客气，内心边界铁壁，礼貌是修养，不好惹是本能。你不主动惹事，但谁越界、谁消耗你，你会立刻冷淡、疏远、亮红灯，绝不惯着。',tips:'礼貌是修养，翻脸是本能。我的温柔，带锋芒。'},
+    {name:'反骨满级选手',tag:'谁也拿捏不住',slogan:'想CPU我？先练练口才',obey:'服从度：10~19%',desc:'你反骨刻进DNA，天生不爱被指挥、被控制、被安排。谁想命令你、拿捏你、改变你，你第一反应就是反抗、远离、不配合。',tips:'我开心 > 一切。爱谁谁，我最自在。'},
+    {name:'怼人小天才',tag:'专治不服型',slogan:'别来沾边，不然怼哭你',obey:'服从度：0~9%',desc:'你嘴强王者、反应超快，道德绑架、阴阳怪气、PUA套路在你这全部无效。谁惹你、烦你、越界，你当场就能怼回去，不内耗、不隐忍、不留情面。',tips:'少管我，你算老几。不惹事，也不怕事。'}
+  ];
+
+  let idx = 0;
+  if (S >= 90) idx = 0;
+  else if (S >= 70) idx = 1;
+  else if (S >= 50) idx = 2;
+  else if (S >= 40) idx = 3;
+  else if (S >= 30) idx = 4;
+  else if (S >= 20) idx = 5;
+  else if (S >= 10) idx = 6;
+  else idx = 7;
+
+  const p = personas[idx];
+  document.getElementById('personaTag').textContent = p.tag;
+  document.getElementById('personaName').textContent = p.name;
+  document.getElementById('personaSlogan').textContent = p.slogan;
+  document.getElementById('obeyScore').textContent = p.obey;
+  document.getElementById('deepDesc').textContent = p.desc;
+  document.getElementById('tipsText').textContent = p.tips;
+
+  const jobTexts = [
+    '职场老好人，习惯默默扛事，容易被当成软柿子捏。',
+    '懂事靠谱员工，有责任心也有边界，愿意帮忙但有底线。',
+    '人间清醒打工人，分得清职责与人情，不做免费劳动力。',
+    '职场硬骨头，不背锅不加班，按章办事，谁也别想压榨你。'
+  ];
+  const loveTexts = [
+    '恋爱脑倾向明显，对方一道歉就心软，很容易被牵着走。',
+    '重感情愿意迁就，偶尔会委屈自己，更在意对方的情绪。',
+    '清醒温柔型恋人，会包容但绝不纵容，爱得有尊严。',
+    '感情里绝对平等独立，不卑微不讨好，有自己的原则和底气。'
+  ];
+  const socialTexts = [
+    '老好人性格，习惯迁就所有人，最怕扫了大家的兴。',
+    '怕尴尬星人，会主动配合气氛，人缘不错但偶尔内耗。',
+    '礼貌又有距离感，不主动树敌，但也不会委屈自己。',
+    '不迎合、不尬聊、不假装合群，只和让自己舒服的人深交。'
+  ];
+  const familyTexts = [
+    '习惯性听话懂事，永远把家人感受放在自己前面。',
+    '顾家又重情，愿意为家人妥协，常常把委屈藏在心里。',
+    '孝顺但不愚孝，懂得守住边界，不让家人过度干涉自己。',
+    '人格独立，不被亲情绑架，温和而坚定地过自己的人生。'
+  ];
+
+  document.getElementById('sceneJob').textContent = S>85 ? jobTexts[0] : S>65 ? jobTexts[1] : S>45 ? jobTexts[2] : jobTexts[3];
+  document.getElementById('sceneLove').textContent = S>85 ? loveTexts[0] : S>65 ? loveTexts[1] : S>45 ? loveTexts[2] : loveTexts[3];
+  document.getElementById('sceneSocial').textContent = S>85 ? socialTexts[0] : S>65 ? socialTexts[1] : S>45 ? socialTexts[2] : socialTexts[3];
+  document.getElementById('sceneFamily').textContent = S>85 ? familyTexts[0] : S>65 ? familyTexts[1] : S>45 ? familyTexts[2] : familyTexts[3];
+
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
